@@ -18,3 +18,6 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: node scripts/browser-smoke.mjs
+      - run: node scripts/browser-smoke.mjs
+        env:
+          EXPIRY_VIEWPORT: "1440"

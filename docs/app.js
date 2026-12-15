@@ -24,6 +24,9 @@ function render() {
   const day=localDay();
   $('heading').textContent=locale==='hi'?'स्टॉक डेस्क':'Batch inventory';
   $('date').textContent=day;
+  $('watch-filter').disabled=true;
+  $('watch-list').replaceChildren();
+  $('watch-summary').textContent=book?'':'Loading batch data…';
   $('note').textContent=shop==='demo'?'Practice shop · sample data':'Personal shop · stored in this browser';
   for(const id of ['add','sale','reset']) $(id).disabled=!book||busy||(id==='reset'&&shop!=='demo');
   for(const [id,panel] of [['stock','inventory'],['history','activity'],['compare','comparison']]) {
@@ -35,15 +38,22 @@ function render() {
   for(const [label,value] of [['Sellable packs',s.available],['Cost at risk · 7 days',price(s.risk)],['Expired packs',s.expired]]) {
     const card=E('article',''); card.append(E('span',label),E('strong',value)); $('cards').append(card);
   }
+  const cutoff=shiftDay(day,6);
+  const due=book.batches.filter(b=>b.qty>0&&b.expiry>=day&&b.expiry<=cutoff).sort(byExpiry);
+  const dueQty=due.reduce((sum,b)=>sum+b.qty,0);
+  $('watch-summary').textContent=due.length ? dueQty+' packs across '+due.length+' batches · '+price(s.risk)+' at acquisition cost.' : 'No batches due in the next seven days.';
+  $('watch-filter').disabled=!due.length;
+  for(const b of due.slice(0,3)){const item=E('li','');item.append(E('strong',b.name),E('span',b.code+' · '+b.expiry+' · '+b.qty+' packs'));$('watch-list').append(item);}
+  const filter=$('expiry-filter').value;
   const q=$('search').value.trim().toLowerCase();
-  for(const b of book.batches.filter(b=>b.qty&&[b.name,b.code].some(v=>v.toLowerCase().includes(q))).sort(byExpiry)){
+  for(const b of book.batches.filter(b=>b.qty&&(filter==='all'||(filter==='soon'&&b.expiry>=day&&b.expiry<=cutoff)||(filter==='expired'&&b.expiry<day))&&[b.name,b.code].some(v=>v.toLowerCase().includes(q))).sort(byExpiry)){
     const row=E('tr','');
     for(const [key,val] of [['Product',b.name],['Batch',b.code],['Expiry',b.expiry],['Status',statusOf(b,day)],['Units',b.qty],['Stock cost',price(b.qty*b.cost)]]) {
-      const cell=E('td',val); cell.dataset.label=key; row.append(cell);
+      const cell=E('td',val); cell.dataset.label=key; if(key==='Status'){const badge=E('span',val);badge.className='badge '+val.toLowerCase().replaceAll(' ','-');cell.replaceChildren(badge);}row.append(cell);
     }
     const cell=E('td',''); if(b.expiry<day) {const button=E('button','Discard');button.onclick=()=>edit('discard',b);cell.append(button);} row.append(cell); $('rows').append(row);
   }
-  $('noRows').hidden=$('rows').childElementCount!==0; $('noRows').textContent=q?'No matching batches.':'No stock yet. Add a batch to get started.';
+  $('noRows').hidden=$('rows').childElementCount!==0; $('noRows').textContent=q||filter!=='all'?'No matching batches.':'No stock yet. Add a batch to get started.';
   $('activity').append(E('h2','Activity'));
   if(!book.events.length)$('activity').append(E('p','No movements recorded.'));
   const log=E('ul','');
@@ -108,6 +118,9 @@ for(const id of ['cancel','close'])$(id).onclick=()=>{if(!busy)$('dialog').close
 $('dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault();});
 for(const id of ['stock','history','compare'])$(id).onclick=()=>{screen=id;render();};
 for(const id of ['add','sale','reset'])$(id).onclick=()=>edit(id);
-$('search').oninput=render;$('shop').onchange=load;
+$('search').oninput=render;
+$('expiry-filter').onchange=render;
+$('watch-filter').onclick=()=>{screen='stock';$('expiry-filter').value='soon';$('search').value='';render();$('expiry-filter').focus();};
+$('shop').onchange=()=>{$('expiry-filter').value='all';$('search').value='';load();};
 $('language').onclick=()=>{locale=locale==='en'?'hi':'en';labels();render();};
-$('search').setAttribute('aria-label','Search product or batch');$('filters').append(E('span','All batches')); labels();load();
+$('search').setAttribute('aria-label','Search product or batch');labels();load();
