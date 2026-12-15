@@ -66,11 +66,23 @@ export function receive(book, input, day) {
   });
 }
 
-export function planSale(book, name, quantity, day) {
+export function sellable(batch, day) {
+  return batch.qty > 0 && batch.expiry >= day && batch.action !== 'hold';
+}
+
+export function mark(book, name, code, action, day) {
+  const batch = book.batches.find(b => same(b.name, name) && b.code === code);
+  if (!batch?.qty || batch.expiry < day) throw new Error('expired');
+  if (!['shelf', 'hold', 'clear'].includes(action)) throw new Error('action');
+  const batches = book.batches.map(b => b === batch ? { ...b, action } : b);
+  return record(book, batches, { type: action, name, day, code, qty: batch.qty });
+}
+
+export function planSale(book, name, quantity, day, orderBy = byExpiry) {
   let remaining = units(quantity);
-  const available = book.batches.filter(b => b.qty && b.expiry >= day && same(b.name, name));
+  const available = book.batches.filter(b => sellable(b, day) && same(b.name, name));
   const picks = [];
-  for (const batch of available.sort(byExpiry)) {
+  for (const batch of available.sort(orderBy)) {
     const qty = Math.min(remaining, batch.qty);
     picks.push({ code: batch.code, expiry: batch.expiry, qty, cost: batch.cost * qty });
     remaining -= qty;
@@ -79,8 +91,8 @@ export function planSale(book, name, quantity, day) {
   throw new Error('short');
 }
 
-export function sell(book, name, quantity, day) {
-  const picks = planSale(book, name, quantity, day);
+export function sell(book, name, quantity, day, orderBy) {
+  const picks = planSale(book, name, quantity, day, orderBy);
   const taken = new Map(picks.map(p => [p.code, p.qty]));
   const batches = book.batches.map(b => {
     if (!same(b.name, name) || !taken.has(b.code)) return b;
@@ -110,7 +122,7 @@ export function summary(book, day) {
       totals.expiredCost += b.qty * b.cost;
       continue;
     }
-    totals.available += b.qty;
+    if (sellable(b, day)) totals.available += b.qty;
     const bucket = days.find(d => d.date === b.expiry);
     if (bucket) {
       bucket.qty += b.qty;
