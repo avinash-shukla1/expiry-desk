@@ -46,6 +46,21 @@ try{
   await page.getByRole('combobox',{name:'Shop',exact:true}).selectOption('real');
   await page.getByText('No stock yet.',{exact:false}).waitFor();
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.getByRole('button',{name:'Add batch'}).click();
+  await page.getByLabel('Product and pack size').fill('Test oats 200 g');
+  await page.getByLabel('Batch code').fill('T-01');
+  await page.getByLabel('Whole packs').fill('2');
+  await page.getByLabel('Acquisition cost per pack',{exact:false}).fill('39.50');
+  await page.getByLabel('Expiry date').fill('2099-01-01');
+  await page.getByRole('button',{name:'Save batch'}).click();
+  await page.getByText('T-01',{exact:true}).waitFor();
+  await page.getByRole('combobox',{name:'Shop',exact:true}).selectOption('demo');
+  await page.getByText('C-102',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Reset demo',exact:true}).click();
+  await page.locator('dialog').getByRole('button',{name:'Reset demo',exact:true}).click();
+  await page.getByText('C-101',{exact:true}).waitFor();
+  await page.getByRole('combobox',{name:'Shop',exact:true}).selectOption('real');
+  await page.getByText('T-01',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('PASS: mobile layout, FEFO sale, shortfall, stale tab, persistence, discard, comparison and shop isolation');
 } finally {await browser?.close();await new Promise(resolve=>server.close(resolve));}
