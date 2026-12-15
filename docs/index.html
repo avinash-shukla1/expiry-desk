@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123d34">
+  <title>Expiry Desk · Batch inventory</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <strong class="brand"><i aria-hidden="true"></i>Expiry Desk</strong>
+  <nav aria-label="Workspace">
+    <button id="stock" data-en="Inventory" data-hi="स्टॉक" aria-pressed="true"></button>
+    <button id="history" data-en="Activity" data-hi="लेन-देन" aria-pressed="false"></button>
+    <button id="compare" data-en="Compare" data-hi="तुलना" aria-pressed="false"></button>
+  </nav>
+  <button id="language" lang="hi">हिंदी</button>
+  <select id="shop" aria-label="Shop">
+    <option value="demo" data-en="Demo shop" data-hi="डेमो दुकान"></option>
+    <option value="real" data-en="My shop" data-hi="मेरी दुकान"></option>
+  </select>
+</div></header>
+<main class="wrap">
+  <section class="intro">
+    <div><div id="date"></div><h1 id="heading"></h1></div>
+    <div class="actions">
+      <button id="add" class="outline" disabled><b aria-hidden="true">+</b><span data-en="Add batch" data-hi="बैच जोड़ें"></span></button>
+      <button id="sale" class="primary" disabled><i class="bag" aria-hidden="true"></i><span data-en="Record sale" data-hi="बिक्री दर्ज करें"></span></button>
+    </div>
+  </section>
+  <p id="error" role="alert" hidden></p>
+  <section id="cards" class="cards"></section>
+  <section class="panel" id="inventory">
+    <div class="toolbar">
+      <div class="filters" id="filters"></div>
+      <label class="search"><i aria-hidden="true"></i><input type="search" id="search" maxlength="96" placeholder="Search product or batch"></label>
+    </div>
+    <table><thead><tr>
+      <th data-en="Product" data-hi="सामान"></th>
+      <th data-en="Batch" data-hi="बैच"></th>
+      <th data-en="Expiry date" data-hi="अंतिम तारीख"></th>
+      <th data-en="Status" data-hi="स्थिति"></th>
+      <th class="num" data-en="Units" data-hi="मात्रा"></th>
+      <th class="num" data-en="Stock cost" data-hi="लागत"></th>
+      <th><span class="sr" data-en="Action" data-hi="विकल्प"></span></th>
+    </tr></thead><tbody id="rows"></tbody></table>
+    <p class="empty" id="noRows" hidden></p>
+  </section>
+  <section class="panel" id="activity" hidden></section>
+  <section id="comparison" hidden></section>
+  <footer><span id="note"></span><button id="reset" data-en="Reset demo" data-hi="डेमो रीसेट करें" disabled></button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <form id="editor">
+    <div class="modalTop"><h2 id="title"></h2><button type="button" id="close" aria-label="Close">×</button></div>
+    <div id="fields"></div>
+    <div role="status" id="preview"></div>
+    <p id="problem" role="alert" hidden></p>
+    <div class="actions">
+      <button class="outline" type="button" id="cancel" data-en="Cancel" data-hi="रद्द करें"></button>
+      <button class="primary" id="save" type="submit"></button>
+    </div>
+  </form>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>Expiry Desk needs JavaScript and browser storage.</noscript>
+</body>
+</html>
